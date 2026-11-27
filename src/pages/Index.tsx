@@ -115,7 +115,7 @@ export default function Index() {
   // StatsSummary, so we don't keep a separate count here anymore.)
   const hasLabelImages = useMemo(() => {
     if (!library) return false;
-    return releases.some((r) => r.label && library.labels[r.label]);
+    return releases.some((r) => r.label && library.labels[r.label]?.image);
   }, [releases, library]);
 
   // Single-select sync for the FilterBar.label set. Clicking the hero

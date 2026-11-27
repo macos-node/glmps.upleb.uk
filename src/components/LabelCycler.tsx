@@ -54,7 +54,7 @@ export default function LabelCycler({
     type Agg = { count: number; genreCounts: Map<string, number> };
     const agg = new Map<string, Agg>();
     for (const r of releases) {
-      if (!r.label || !library.labels[r.label]) continue;
+      if (!r.label || !library.labels[r.label]?.image) continue;
       const e = agg.get(r.label) ?? { count: 0, genreCounts: new Map() };
       e.count += 1;
       for (const g of r.genres) {
@@ -67,7 +67,7 @@ export default function LabelCycler({
       .map(([name, { count, genreCounts }]) => ({
         name,
         count,
-        image: library.labels[name].image,
+        image: library.labels[name].image as string,
         topGenres: topGenresForLabel(genreCounts, 3),
       }));
   }, [releases, library]);

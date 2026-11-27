@@ -3,11 +3,20 @@ import { Link, useParams } from "react-router-dom";
 import Nav from "@/components/Nav";
 import ReactionSummary from "@/components/ReactionSummary";
 import { LeafDots } from "@/components/LeafDots";
-import { hostnameOf, naddrDecode, type Release } from "@/lib/nostr";
+import {
+  hostnameOf,
+  naddrDecode,
+  type LabelLibrary,
+  type Release,
+} from "@/lib/nostr";
 import { externalRef } from "@/lib/nostr";
 import { sourcePlatform } from "@/lib/source";
 import { useReleaseByAddr } from "@/hooks/useReleaseByAddr";
-import { useLabelLibrary, imageForLabel } from "@/hooks/useLabelLibrary";
+import {
+  useLabelLibrary,
+  imageForLabel,
+  parentForLabel,
+} from "@/hooks/useLabelLibrary";
 import { genreLabel, type GenreSlug } from "@/lib/genre";
 import { RELEASE_KIND } from "@/config";
 
@@ -63,6 +72,10 @@ export default function ReleasePage() {
 
 function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) {
   const addr = `${RELEASE_KIND}:${release.pubkey}:${release.d}`;
+  // One labels.v1 subscription for the page: the label art and the label
+  // field (its parent) both read it. Two parallel identical subscriptions
+  // left the second unanswered.
+  const { library } = useLabelLibrary();
   // Drop the bare "discogs.com" source link when a Discogs external-id pill
   // already covers it — keep the canonical pill, lose the redundant link.
   const hasDiscogsId = release.externalIds.some(
@@ -125,7 +138,7 @@ function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) 
         )}
         <div className="space-y-3">
           <ReactionSummary addr={addr} />
-          <LabelSlot label={release.label} />
+          <LabelSlot label={release.label} library={library} />
         </div>
       </div>
 
@@ -164,7 +177,7 @@ function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) 
           label="video"
           value={release.video ? String(release.video) : undefined}
         />
-        <Field label="label" value={release.label} />
+        <LabelField label={release.label} library={library} />
         <Field label="catalog" value={release.catalog} />
         <Field label="country" value={release.country} />
         <Field label="condition" value={release.condition} />
@@ -232,8 +245,13 @@ function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) 
  * Falls back to a generic glyph when the label is unmapped or the manifest
  * doesn't exist yet (ndisc publisher impl pending — see schema/labels.v1.json).
  */
-function LabelSlot({ label }: { label?: string }) {
-  const { library } = useLabelLibrary();
+function LabelSlot({
+  label,
+  library,
+}: {
+  label?: string;
+  library: LabelLibrary | null;
+}) {
   const url = imageForLabel(library, label);
   return (
     <div className="w-full aspect-square rounded-lg border border-border/60 flex items-center justify-center overflow-hidden">
@@ -251,6 +269,37 @@ function LabelSlot({ label }: { label?: string }) {
           className="w-1/3 h-1/3 opacity-40"
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * The release's label, and for a sublabel its parent ("part of Clone"),
+ * from the labels.v1 manifest's `parent` field.
+ */
+function LabelField({
+  label,
+  library,
+}: {
+  label?: string;
+  library: LabelLibrary | null;
+}) {
+  if (!label) return null;
+  const parent = parentForLabel(library, label);
+  return (
+    <div className="flex gap-3">
+      <dt className="text-[10px] uppercase tracking-widest text-muted-foreground/50 w-20 mt-1 shrink-0">
+        label
+      </dt>
+      <dd className="text-sm">
+        {label}
+        {parent && (
+          <span className="text-muted-foreground">
+            {" "}
+            · part of <span className="text-foreground">{parent}</span>
+          </span>
+        )}
+      </dd>
     </div>
   );
 }
