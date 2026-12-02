@@ -11,6 +11,7 @@ import {
 } from "@/lib/nostr";
 import { externalRef } from "@/lib/nostr";
 import { sourcePlatform } from "@/lib/source";
+import { sourceRepeatsId, sourceSiteName } from "@/lib/sourceLink";
 import { useReleaseByAddr } from "@/hooks/useReleaseByAddr";
 import {
   useLabelLibrary,
@@ -76,15 +77,12 @@ function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) 
   // field (its parent) both read it. Two parallel identical subscriptions
   // left the second unanswered.
   const { library } = useLabelLibrary();
-  // Drop the bare "discogs.com" source link when a Discogs external-id pill
-  // already covers it — keep the canonical pill, lose the redundant link.
-  const hasDiscogsId = release.externalIds.some(
-    (i) => externalRef(i)?.kind === "discogs",
-  );
+  // Hide the source only when it repeats the release's own Discogs pill. A
+  // Discogs master or another release is a real source, so it shows.
   const showSource =
     !!release.source &&
     !!hostnameOf(release.source) &&
-    !(hostnameOf(release.source) === "discogs.com" && hasDiscogsId);
+    !sourceRepeatsId(release.source, release.externalIds);
   return (
     <article className="space-y-6">
       <header className="space-y-2">
@@ -121,7 +119,7 @@ function ReleaseDetail({ release, naddr }: { release: Release; naddr: string }) 
                 className="font-mono text-muted-foreground/70 hover:text-primary transition-colors"
                 style={platform ? { color: platform.color } : undefined}
               >
-                view on {platform?.label ?? hostnameOf(src)} ↗
+                view on {platform?.label ?? sourceSiteName(src) ?? hostnameOf(src)} ↗
               </a>
             </div>
           );
