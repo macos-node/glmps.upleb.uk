@@ -46,9 +46,15 @@ vendored schema — **must land in all three forks in the same session.**
 Committing to one and stopping is the recurring bug this section exists to
 prevent. `diff -rq` the `src/` trees against each other before finishing.
 
+**The fizx fork stays a mirror even though its site is offline.** It is the
+fork most often left behind, because nothing deploys it. A change is not done
+until all three trees carry it. Fizx fell two commits behind in 2026-11/12
+(sublabel parents, the Discogs source link) and was brought back in line on
+2026-12-05.
+
 ### What is allowed to differ, verified
 
-Seven source files, and no others:
+Five source files, and no others:
 
 | File | Legitimate difference |
 |---|---|
@@ -57,8 +63,6 @@ Seven source files, and no others:
 | `src/components/Nav.tsx` | the `SUBS` list, sibling hostnames, brand href, source link |
 | `src/pages/Index.tsx` | footer chips: hex literals, hostnames and the first chip's glyph |
 | `src/components/NostrHandshake.tsx` | shaka fill — **see the asymmetry below** |
-| `src/components/AnimatedTitle.tsx` | *comment only — drift, reconcile* |
-| `src/hooks/useRelayStats.ts` | *comment only — drift, reconcile* |
 
 Outside `src/`, each fork also has its own `public/` icons and manifest,
 `deploy.sh`, `README.md` and nginx vhost file.
@@ -77,12 +81,7 @@ is fine, it is just not the default.
 lists only what exists under that domain; more are expected, and each is added
 to the list when it is built. Do not copy the coloured forks' five names in.
 
-**Two of those seven are pure drift.** `AnimatedTitle.tsx` and
-`useRelayStats.ts` differ only in a provenance comment naming a sibling site.
-Nothing functional. They should be made identical the next time either is
-touched; they are listed here so the difference is not mistaken for intent.
-
-**One is a real asymmetry, not a palette literal.** In `NostrHandshake.tsx` two
+**One of the five is a real asymmetry, not a palette literal.** In `NostrHandshake.tsx` two
 forks fill the shaka with a flat colour and the third with an SVG
 `linearGradient` plus its `<defs>`. That is a structural difference wearing a
 palette difference's clothes. Decide it deliberately — either both get the
