@@ -23,6 +23,8 @@ type Props = {
   // count + view toggle). Aligned to the top so it stays reachable when
   // facets wrap to multiple lines on narrow screens.
   rightSlot?: React.ReactNode;
+  // Outer spacing; the compact hero passes "" to sit flush in its row.
+  className?: string;
 };
 
 const DECADE_ORDER = [
@@ -69,7 +71,13 @@ const CONDITION_ORDER = [
   "Poor (P)",
 ];
 
-export default function FilterBar({ releases, value, onChange, rightSlot }: Props) {
+export default function FilterBar({
+  releases,
+  value,
+  onChange,
+  rightSlot,
+  className = "mb-6",
+}: Props) {
   // Derive option lists from the current release set. Mediums are clamped to
   // the canonical two — physical/digital — even if the data is dirty, so the
   // facet stays predictable.
@@ -249,7 +257,7 @@ export default function FilterBar({ releases, value, onChange, rightSlot }: Prop
   ];
 
   return (
-    <div className="mb-6">
+    <div className={className}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
         {options.type.length > 0 && (

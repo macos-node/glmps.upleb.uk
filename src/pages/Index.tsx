@@ -140,51 +140,49 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-background">
       <Nav />
-      <main className="container max-w-5xl py-8 sm:py-12">
-        <div className="mb-8">
-          {/* Header — hero card: [title | relays | discography] | labels.
-              Genre key + bar moved to the /stats page. */}
+      <main className="container max-w-5xl py-4 sm:py-6">
+        <div className="mb-4">
+          {/* Header — three compact rows:
+                1. title · 31237 · relay pills · release/artist/label counts
+                2. search
+                3. facet filters · view toggle
+              The labels cycler (only when the manifest carries label art)
+              sits in a column to the right. Genre key + bar live on /stats. */}
           <div className="bg-card border border-border">
             <div className="flex flex-col sm:flex-row sm:divide-x divide-border">
-              {/* Left half: top row (title | relays | stats) + search row */}
-              <div className="flex-1 min-w-0 flex flex-col">
-                <div className="min-h-[110px] grid grid-cols-1 sm:grid-cols-[10rem_minmax(0,1fr)_10rem] divide-y sm:divide-y-0 sm:divide-x divide-border flex-1">
-                  <div className="px-4 py-3 min-w-0 flex flex-col justify-center whitespace-nowrap gap-1">
-                    <button
-                      type="button"
-                      onClick={cycleTheme}
-                      title={`Theme: ${theme} — tap to switch`}
-                      aria-label={`Colour theme: ${theme}. Tap to switch.`}
-                      className="block text-left transition-opacity hover:opacity-70"
-                    >
-                      <AnimatedTitle
-                        accent="glmps"
-                        rest=""
-                        from={THEME_TITLE[theme].from}
-                        to={THEME_TITLE[theme].to}
-                        suffixRgba={THEME_TITLE[theme].suffixRgba}
-                        fontSize="clamp(28px, 5vw, 40px)"
-                      />
-                    </button>
-                    <span className="self-start rounded-full border border-accent text-accent font-mono text-[10px] px-2 py-0.5">
-                      31237
-                    </span>
-                  </div>
+              <div className="flex-1 min-w-0 flex flex-col divide-y divide-border">
+                <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={cycleTheme}
+                    title={`Theme: ${theme} — tap to switch`}
+                    aria-label={`Colour theme: ${theme}. Tap to switch.`}
+                    className="block text-left leading-none whitespace-nowrap transition-opacity hover:opacity-70"
+                  >
+                    <AnimatedTitle
+                      accent="glmps"
+                      rest=""
+                      from={THEME_TITLE[theme].from}
+                      to={THEME_TITLE[theme].to}
+                      suffixRgba={THEME_TITLE[theme].suffixRgba}
+                      fontSize="clamp(22px, 3.5vw, 28px)"
+                    />
+                  </button>
+                  <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">
+                    31237
+                  </span>
                   {hex && (
-                    <div className="px-4 py-3 font-mono flex flex-col justify-center min-w-0">
-                      <RelayStats
-                        urls={DEFAULT_RELAYS}
-                        filter={{ kinds: [RELEASE_KIND], authors: [hex] }}
-                      />
-                    </div>
+                    <RelayStats
+                      urls={DEFAULT_RELAYS}
+                      filter={{ kinds: [RELEASE_KIND], authors: [hex] }}
+                      inline
+                    />
                   )}
                   {hex && (
-                    <div className="px-4 py-3 flex flex-col justify-center">
-                      <StatsSummary releases={releases} bare />
-                    </div>
+                    <StatsSummary releases={releases} inline className="sm:ml-auto" />
                   )}
                 </div>
-                <div className="border-t border-border px-4 py-2">
+                <div className="px-3 py-1.5">
                   <SearchInput
                     value={filters.search}
                     onChange={(v) => setFilters((prev) => ({ ...prev, search: v }))}
@@ -228,8 +226,23 @@ export default function Index() {
                     }
                   />
                 </div>
+                {!npubError && (
+                  <div className="px-3 py-1.5">
+                    <FilterBar
+                      releases={releases}
+                      value={filters}
+                      onChange={setFilters}
+                      className=""
+                      rightSlot={
+                        releases.length > 0 ? (
+                          <ViewToggle value={view} onChange={setView} />
+                        ) : null
+                      }
+                    />
+                  </div>
+                )}
               </div>
-              {/* Right half: labels column, full card height */}
+              {/* Right column: labels cycler, full card height */}
               {hex && hasLabelImages && (
                 <div className="px-4 py-3 font-mono border-t sm:border-t-0 border-border sm:w-[15rem] sm:shrink-0">
                   <LabelCycler
@@ -250,18 +263,6 @@ export default function Index() {
           </div>
         ) : (
           <>
-
-            <FilterBar
-              releases={releases}
-              value={filters}
-              onChange={setFilters}
-              rightSlot={
-                releases.length > 0 ? (
-                  <ViewToggle value={view} onChange={setView} />
-                ) : null
-              }
-            />
-
             {loading && !eose && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground/60 font-mono">
                 <DotMatrixLoader />

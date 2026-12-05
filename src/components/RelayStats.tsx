@@ -13,6 +13,9 @@ type Props = {
   // Whether the user can publish from this site (controls the WRITE tag).
   // Default true.
   writable?: boolean;
+  // Lay the pills out in a row and move the event count into the tooltip —
+  // used by the compact hero, where the stats chips already show the total.
+  inline?: boolean;
   className?: string;
 };
 
@@ -51,12 +54,13 @@ export default function RelayStats({
   filter,
   readable = true,
   writable = true,
+  inline = false,
   className = "",
 }: Props) {
   const stats = useRelayStats(urls, filter);
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex ${inline ? "flex-wrap items-center" : "flex-col"} gap-1.5 ${className}`}>
       {urls.map((url) => {
         const s = stats.get(url);
         const status = s?.status ?? "idle";
@@ -67,14 +71,14 @@ export default function RelayStats({
         return (
           <div
             key={url}
-            title={`${url} — ${statusLabel(status)}${info?.software ? ` · ${info.software.split("/").pop()}${info.version ? ` v${info.version}` : ""}` : ""}`}
-            className="flex items-center gap-1.5 text-[11px] px-2 py-1 border border-border/60 rounded bg-card/40"
+            title={`${url} — ${statusLabel(status)}${inline && readable ? ` · ${count} events` : ""}${info?.software ? ` · ${info.software.split("/").pop()}${info.version ? ` v${info.version}` : ""}` : ""}`}
+            className={`flex items-center gap-1.5 text-[11px] px-2 py-1 border border-border/60 rounded bg-card/40 ${inline ? "min-w-0" : ""}`}
           >
             <span
               className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${statusColor(status)}`}
               aria-label={statusLabel(status)}
             />
-            <span className="font-mono text-foreground/85 flex-1 truncate">
+            <span className={`font-mono text-foreground/85 truncate ${inline ? "" : "flex-1"}`}>
               {domain}
             </span>
             {readable && (
@@ -95,7 +99,7 @@ export default function RelayStats({
                 GRASP
               </span>
             )}
-            {readable && (
+            {readable && !inline && (
               <span className="font-mono text-muted-foreground/60 tabular-nums shrink-0 w-[4ch] text-right">
                 {count}
               </span>

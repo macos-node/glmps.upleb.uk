@@ -7,9 +7,16 @@ type Props = {
   // When true, skip the rounded-lg/border/bg outer card styling so the stats
   // can be embedded cleanly inside an outer container (e.g. the hero card).
   bare?: boolean;
+  // One row of compact chips — "2026 releases" — for the compact hero.
+  inline?: boolean;
 };
 
-export default function StatsSummary({ releases, className = "", bare = false }: Props) {
+export default function StatsSummary({
+  releases,
+  className = "",
+  bare = false,
+  inline = false,
+}: Props) {
   const stats = useMemo(
     () => ({
       artists: new Set(releases.map((r) => r.artist).filter(Boolean)).size,
@@ -18,6 +25,33 @@ export default function StatsSummary({ releases, className = "", bare = false }:
     }),
     [releases],
   );
+
+  if (inline) {
+    const chips = [
+      { n: stats.total, one: "release", many: "releases", cls: "text-primary" },
+      { n: stats.artists, one: "artist", many: "artists", cls: "text-accent" },
+      { n: stats.labels, one: "label", many: "labels", cls: "text-foreground" },
+    ];
+    return (
+      <div className={`flex flex-wrap items-center gap-1.5 font-mono ${className}`}>
+        {chips.map((c) => (
+          <div
+            key={c.one}
+            className="flex items-baseline gap-1.5 text-[11px] px-2 py-1 border border-border/60 rounded bg-card/40"
+          >
+            <span
+              className={`font-sans tabular-nums font-bold tracking-tight text-[14px] leading-none ${c.cls}`}
+            >
+              {c.n.toLocaleString()}
+            </span>
+            <span className="text-foreground/70 leading-none">
+              {c.n === 1 ? c.one : c.many}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div
