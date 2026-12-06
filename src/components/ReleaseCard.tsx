@@ -30,16 +30,7 @@ export default function ReleaseCard({ release, density = "default" }: Props) {
         className="group block rounded-md border border-border bg-card hover:border-primary/40 transition-colors overflow-hidden"
       >
         <div className="relative aspect-square bg-gradient-to-br from-muted/40 to-card flex items-center justify-center text-muted-foreground/25">
-          <span
-            title={isPhysical ? "physical release" : "digital release"}
-            aria-hidden="true"
-            className={cn(
-              "absolute top-1 left-1 z-10 w-1.5 h-1.5 rounded-full border",
-              isPhysical
-                ? "bg-accent border-accent/50"
-                : "bg-muted-foreground/50 border-border",
-            )}
-          />
+          <IndicatorChip release={release} density="xs" />
           {release.image ? (
             <img
               src={release.image}
@@ -73,7 +64,6 @@ export default function ReleaseCard({ release, density = "default" }: Props) {
     .join(" · ");
 
   const isSm = density === "sm";
-  const isPhysical = release.medium === "physical";
 
   return (
     <Link
@@ -85,40 +75,7 @@ export default function ReleaseCard({ release, density = "default" }: Props) {
       )}
     >
       <div className="relative aspect-square bg-gradient-to-br from-muted/40 to-card flex items-center justify-center text-muted-foreground/30 text-xs">
-        <div className="absolute top-1.5 left-1.5 z-10 flex items-center gap-1">
-          <span
-            title={isPhysical ? "physical release" : "digital release"}
-            className={cn(
-              "inline-flex items-center gap-1 rounded border bg-card/80 backdrop-blur-sm font-mono uppercase tracking-widest",
-              isSm ? "text-[8px] px-1 py-0.5" : "text-[9px] px-1.5 py-0.5",
-              isPhysical
-                ? "border-accent/40 text-accent/90"
-                : "border-border text-muted-foreground/60",
-            )}
-          >
-            <svg
-              width="6"
-              height="6"
-              viewBox="0 0 6 6"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <circle
-                cx="3"
-                cy="3"
-                r="2.2"
-                fill={isPhysical ? "currentColor" : "none"}
-                stroke="currentColor"
-                strokeWidth="1"
-              />
-            </svg>
-            {!isSm && (isPhysical ? "physical" : "digital")}
-          </span>
-          <SourceDot
-            release={release}
-            className="rounded border border-border bg-card/80 backdrop-blur-sm p-0.5"
-          />
-        </div>
+        <IndicatorChip release={release} density={density} />
         <div className="absolute top-1.5 right-1.5 z-10 flex gap-1">
           <OwnerNaddrCopy naddr={naddr} />
         </div>
@@ -204,5 +161,66 @@ export default function ReleaseCard({ release, density = "default" }: Props) {
         )}
       </div>
     </Link>
+  );
+}
+
+// The cover overlay, at all three densities: the medium glyph, the word where
+// there is room for it, then the source dot — on ONE background.
+//
+// They used to be two chips side by side, which read as two separate marks
+// about two separate things. One background is the house shape now, here and
+// in ndisc: the glyph says what you have, the dot's colour says where it came
+// from, and together they are one answer.
+//
+// The cover wall carries the chip too, where it used to have a bare dot. Bare
+// marks were the alternative, but a hollow ring on a pale cover is close to
+// invisible — which is the whole job of the backdrop.
+function IndicatorChip({
+  release,
+  density,
+}: {
+  release: Release;
+  density: CardDensity;
+}) {
+  const isPhysical = release.medium === "physical";
+  const xs = density === "xs";
+  // The cover wall's tiles are about two thirds the width of the small grid's,
+  // so the marks step down with them rather than keeping their absolute size.
+  const mark = xs ? 5 : 6;
+  return (
+    <span
+      title={isPhysical ? "physical release" : "digital release"}
+      className={cn(
+        "absolute z-10 inline-flex items-center rounded border bg-card/80 backdrop-blur-sm",
+        "font-mono uppercase tracking-widest text-[9px]",
+        isPhysical
+          ? "border-accent/40 text-accent/90"
+          : "border-border text-muted-foreground/60",
+        xs
+          ? "top-1 left-1 gap-0.5 px-1 py-0.5"
+          : "top-1.5 left-1.5 gap-1 px-1.5 py-0.5",
+      )}
+    >
+      <svg
+        width={mark}
+        height={mark}
+        viewBox="0 0 6 6"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <circle
+          cx="3"
+          cy="3"
+          r="2.2"
+          fill={isPhysical ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="1"
+        />
+      </svg>
+      {density === "default" && (isPhysical ? "physical" : "digital")}
+      {/* SourceDot draws nothing when no platform is recognised, so the chip
+          is glyph-only there. Its box is 7/6 of the disc, hence mark + 1. */}
+      <SourceDot release={release} size={mark + 1} />
+    </span>
   );
 }
