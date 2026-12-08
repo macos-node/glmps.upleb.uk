@@ -33,9 +33,11 @@ npm run dev
 ./deploy.sh
 ```
 
-Builds, then rsyncs `dist/` to the webroot. The script names the server by an
-SSH host alias (`upleb.uk` in `~/.ssh/config`), which carries the user, port and
-key.
+Refuses unless the checkout is a clean `main` that matches `origin/main` (so a
+box that has not pulled can't roll the site back), then builds, rsyncs `dist/`
+to the deploy host and checks the live site serves the new build. The script
+names the server by an SSH host alias (`upleb.uk` in `~/.ssh/config`), which
+carries the user, port and key.
 
 > nginx vhost for this site uses an SPA fallback:
 > `location / { try_files $uri $uri/ /index.html; }`
