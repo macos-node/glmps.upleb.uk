@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### release.v2 — `acquired` sources, re-vendored 2026-12-09
+
+**Contract:** `release.v2` @ `b2e2524831d1d92595972024363b757e65fd0ba9c60d8ee17ecdabd6dbffcda8`
+
+- Source: [xjmzx/ndisc](https://github.com/xjmzx/ndisc) `schema/release.v2.json`. SHA-256 `1c3169bb…` → `b2e2524c…` (re-pinned in `schema/release.v2.json.sha256`). Additive, **not** a v3 bump.
+- New optional, repeatable tag **`acquired`**: `["acquired", <name>, <colour>, "partial"?]`, one per source, in order, up to five. Names and colours are the owner's own (free text, `#rrggbb` or `""` for grey), so they are drawn as given, never looked up.
+- `nostr.ts`: `Release.acquired` (`parseAcquired`); strict-but-recoverable (no name → dropped, bad colour → grey, past five → ignored).
+- `SourceDot`: one dot per source, in order, faded when partial, grey for a neutral source; the cover wall shows two and a "+n". With no `acquired` tags it falls back to the `source` link's platform as before.
+- The v2 full fixture gains three `acquired` tags; `assert-parse.ts` checks them.
+- Shows only on releases ndisc has republished since 0.19.0.
+
 ### release.v2 — 2026-11b genre round, re-vendored 2026-11-07
 
 **Contract:** `release.v2` @ `1c3169bbb4a9333d1597c632c1f8b1681a613712f615bbff40e348caddb32fdf`

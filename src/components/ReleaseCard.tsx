@@ -220,7 +220,7 @@ function IndicatorChip({
       {density === "default" && (isPhysical ? "physical" : "digital")}
       {/* SourceDot draws nothing when no platform is recognised, so the chip
           is glyph-only there. Its box is 7/6 of the disc, hence mark + 1. */}
-      <SourceDot release={release} size={mark + 1} />
+      <SourceDot release={release} size={mark + 1} max={xs ? 2 : 5} />
     </span>
   );
 }
