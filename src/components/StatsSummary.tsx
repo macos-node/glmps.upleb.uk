@@ -37,10 +37,10 @@ export default function StatsSummary({
         {chips.map((c) => (
           <div
             key={c.one}
-            className="flex items-baseline gap-1.5 text-[11px] px-2 py-1 border border-border/60 rounded bg-card/40"
+            className="flex items-baseline gap-1.5 text-[12px] px-2 py-1 border border-border/60 rounded bg-card/40"
           >
             <span
-              className={`font-sans tabular-nums font-bold tracking-tight text-[14px] leading-none ${c.cls}`}
+              className={`font-sans tabular-nums font-bold tracking-tight text-[12px] leading-none ${c.cls}`}
             >
               {c.n.toLocaleString()}
             </span>

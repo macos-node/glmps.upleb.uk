@@ -136,7 +136,7 @@ export default function Index() {
                       fontSize="clamp(22px, 3.5vw, 28px)"
                     />
                   </button>
-                  <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">
+                  <span className="shrink-0 font-sans font-bold tracking-tight leading-none whitespace-nowrap text-white" style={{ fontSize: "clamp(22px, 3.5vw, 28px)" }}>
                     31237
                   </span>
                   {hex && (

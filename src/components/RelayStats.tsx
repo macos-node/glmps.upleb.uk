@@ -72,7 +72,7 @@ export default function RelayStats({
           <div
             key={url}
             title={`${url} — ${statusLabel(status)}${inline && readable ? ` · ${count} events` : ""}${info?.software ? ` · ${info.software.split("/").pop()}${info.version ? ` v${info.version}` : ""}` : ""}`}
-            className={`flex items-center gap-1.5 text-[11px] px-2 py-1 border border-border/60 rounded bg-card/40 ${inline ? "min-w-0" : ""}`}
+            className={`flex items-center gap-1.5 text-[12px] px-2 py-1 border border-border/60 rounded bg-card/40 ${inline ? "min-w-0" : ""}`}
           >
             <span
               className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${statusColor(status)}`}
@@ -82,19 +82,19 @@ export default function RelayStats({
               {domain}
             </span>
             {readable && (
-              <span className="font-mono text-[9px] px-1 border border-primary/50 text-primary/80">
+              <span className="font-mono text-[12px] px-1 border border-primary/50 text-primary/80">
                 READ
               </span>
             )}
             {writable && (
-              <span className="font-mono text-[9px] px-1 border border-accent/50 text-accent/80">
+              <span className="font-mono text-[12px] px-1 border border-accent/50 text-accent/80">
                 WRITE
               </span>
             )}
             {grasp && (
               <span
                 title="GRASP — relay accepts NIP-34 git events"
-                className="font-mono text-[9px] px-1 border border-accent text-accent tracking-widest font-bold"
+                className="font-mono text-[12px] px-1 border border-accent text-accent tracking-widest font-bold"
               >
                 GRASP
               </span>
