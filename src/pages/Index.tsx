@@ -7,11 +7,9 @@ import ReleaseRow from "@/components/ReleaseRow";
 import FilterBar from "@/components/FilterBar";
 import ViewToggle, { type ViewMode } from "@/components/ViewToggle";
 import RelayStats from "@/components/RelayStats";
-import LabelCycler from "@/components/LabelCycler";
 import SearchInput from "@/components/SearchInput";
 import DotMatrixLoader from "@/components/DotMatrixLoader";
 import { useReleases } from "@/hooks/useReleases";
-import { useLabelLibrary } from "@/hooks/useLabelLibrary";
 import { useTheme, THEME_TITLE } from "@/hooks/useTheme";
 import { DEFAULT_RELAYS, OWNER_NPUB, RELEASE_KIND } from "@/config";
 import {
@@ -34,7 +32,6 @@ export default function Index() {
   }, []);
 
   const { releases, loading, eose } = useReleases(hex);
-  const { library } = useLabelLibrary();
   const { theme, cycleTheme } = useTheme();
 
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
@@ -109,34 +106,6 @@ export default function Index() {
     return () => clearTimeout(t);
   }, [advancing, visible.length]);
 
-  // Gate the labels cell on whether the manifest will populate the
-  // cycler. Until ndisc publishes labels.v1, this is false and the hero
-  // collapses to 3 columns. (The `labels` count itself moved into
-  // StatsSummary, so we don't keep a separate count here anymore.)
-  const hasLabelImages = useMemo(() => {
-    if (!library) return false;
-    return releases.some((r) => r.label && library.labels[r.label]?.image);
-  }, [releases, library]);
-
-  // Single-select sync for the FilterBar.label set. Clicking the hero
-  // LabelCycler single-selects that label; clicking the same one again
-  // (or while it's the sole filter) clears it.
-  const activeLabel = useMemo(() => {
-    if (filters.label.size !== 1) return undefined;
-    const [only] = filters.label;
-    return only;
-  }, [filters.label]);
-
-  const handleLabelClick = (name: string) => {
-    setFilters((prev) => {
-      const onlyOne = prev.label.size === 1 && prev.label.has(name);
-      return {
-        ...prev,
-        label: onlyOne ? new Set<string>() : new Set([name]),
-      };
-    });
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <Nav />
@@ -146,12 +115,11 @@ export default function Index() {
                 1. title · 31237 · relay pills · release/artist/label counts
                 2. search
                 3. facet filters · view toggle
-              The labels cycler (only when the manifest carries label art)
-              sits in a column to the right. Genre key + bar live on /stats. */}
+              Genre key + bar live on /stats. */}
           <div className="bg-card border border-border">
             <div className="flex flex-col sm:flex-row sm:divide-x divide-border">
               <div className="flex-1 min-w-0 flex flex-col divide-y divide-border">
-                <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
                   <button
                     type="button"
                     onClick={cycleTheme}
@@ -242,17 +210,6 @@ export default function Index() {
                   </div>
                 )}
               </div>
-              {/* Right column: labels cycler, full card height */}
-              {hex && hasLabelImages && (
-                <div className="px-4 py-3 font-mono border-t sm:border-t-0 border-border sm:w-[15rem] sm:shrink-0">
-                  <LabelCycler
-                    releases={releases}
-                    library={library}
-                    activeLabel={activeLabel}
-                    onLabelClick={handleLabelClick}
-                  />
-                </div>
-              )}
             </div>
           </div>
         </div>

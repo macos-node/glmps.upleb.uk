@@ -63,6 +63,8 @@ export default function AnimatedTitle({
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
+                paddingBottom: "0.15em",
+                marginBottom: "-0.15em",
                 animation: `titleLetterIn ${dur}ms cubic-bezier(0.22,1,0.36,1) both`,
                 animationDelay: `${Math.round(i * stagger)}ms`,
               }}
