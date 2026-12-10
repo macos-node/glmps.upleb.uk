@@ -151,7 +151,7 @@ export default function Index() {
           <div className="bg-card border border-border">
             <div className="flex flex-col sm:flex-row sm:divide-x divide-border">
               <div className="flex-1 min-w-0 flex flex-col divide-y divide-border">
-                <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+                <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
                   <button
                     type="button"
                     onClick={cycleTheme}
