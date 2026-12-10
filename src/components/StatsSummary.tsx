@@ -1,5 +1,32 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { Release } from "@/lib/nostr";
+
+// ndisc's own icons for the three counts (lucide's Library, Users and Tag,
+// ISC licence), drawn inline as the rest of glmps's icons are.
+const ICON_PATHS: Record<"releases" | "artists" | "labels", ReactNode> = {
+  releases: (
+    <>
+      <path d="m16 6 4 14" />
+      <path d="M12 6v14" />
+      <path d="M8 8v12" />
+      <path d="M4 4v16" />
+    </>
+  ),
+  artists: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  labels: (
+    <>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </>
+  ),
+};
 
 type Props = {
   releases: Release[];
@@ -27,28 +54,40 @@ export default function StatsSummary({
   );
 
   if (inline) {
+    // The compact hero: a large bold number and ndisc's icon for each count.
+    // The word moves to the tooltip and the accessible name.
     const chips = [
-      { n: stats.total, one: "release", many: "releases", cls: "text-primary" },
-      { n: stats.artists, one: "artist", many: "artists", cls: "text-accent" },
-      { n: stats.labels, one: "label", many: "labels", cls: "text-foreground" },
+      { key: "releases" as const, n: stats.total, one: "release", many: "releases", cls: "text-primary" },
+      { key: "artists" as const, n: stats.artists, one: "artist", many: "artists", cls: "text-accent" },
+      { key: "labels" as const, n: stats.labels, one: "label", many: "labels", cls: "text-foreground" },
     ];
     return (
-      <div className={`flex flex-wrap items-center gap-1.5 font-mono ${className}`}>
-        {chips.map((c) => (
-          <div
-            key={c.one}
-            className="flex items-baseline gap-1.5 text-[12px] px-2 py-1 border border-border/60 rounded bg-card/40"
-          >
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 ${className}`}>
+        {chips.map((c) => {
+          const name = `${c.n.toLocaleString()} ${c.n === 1 ? c.one : c.many}`;
+          return (
             <span
-              className={`font-sans tabular-nums font-bold tracking-tight text-[12px] leading-none ${c.cls}`}
+              key={c.key}
+              title={name}
+              aria-label={name}
+              className={`inline-flex items-center gap-1.5 font-sans font-bold tracking-tight tabular-nums text-[24px] leading-none ${c.cls}`}
             >
               {c.n.toLocaleString()}
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="w-5 h-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.25}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {ICON_PATHS[c.key]}
+              </svg>
             </span>
-            <span className="text-foreground/70 leading-none">
-              {c.n === 1 ? c.one : c.many}
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     );
   }
