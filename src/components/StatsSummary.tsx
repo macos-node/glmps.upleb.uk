@@ -56,13 +56,14 @@ export default function StatsSummary({
   if (inline) {
     // The compact hero: a large bold number and ndisc's icon for each count.
     // The word moves to the tooltip and the accessible name.
+    // A step smaller from 640 to 1023px, so a portrait iPad keeps one row.
     const chips = [
       { key: "releases" as const, n: stats.total, one: "release", many: "releases", cls: "text-primary" },
       { key: "artists" as const, n: stats.artists, one: "artist", many: "artists", cls: "text-accent" },
       { key: "labels" as const, n: stats.labels, one: "label", many: "labels", cls: "text-foreground" },
     ];
     return (
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 ${className}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 sm:gap-x-3 lg:gap-x-4 gap-y-1.5 ${className}`}>
         {chips.map((c) => {
           const name = `${c.n.toLocaleString()} ${c.n === 1 ? c.one : c.many}`;
           return (
@@ -70,13 +71,13 @@ export default function StatsSummary({
               key={c.key}
               title={name}
               aria-label={name}
-              className={`inline-flex items-center gap-1.5 font-sans font-bold tracking-tight tabular-nums text-[24px] leading-none ${c.cls}`}
+              className={`inline-flex items-center gap-1.5 font-sans font-bold tracking-tight tabular-nums text-[24px] sm:text-[20px] lg:text-[24px] leading-none ${c.cls}`}
             >
               {c.n.toLocaleString()}
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
-                className="w-5 h-5 shrink-0"
+                className="w-5 h-5 sm:w-[18px] sm:h-[18px] lg:w-5 lg:h-5 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.25}

@@ -1,8 +1,8 @@
 import { useRelayStats, type RelayStatus } from "@/hooks/useRelayStats";
 
-// One-row strip of relay status pills: a status dot, then the relay host (and
-// its software, from 768px up) and its READ/WRITE/GRASP roles as solid joined
-// segments, the same shell as pls's RelayBadge.
+// One-row strip of relay chips: the host, on a background that shows whether
+// the relay is connected, then its roles as solid joined segments: R(ead),
+// W(rite), G(RASP). The full words are in the tooltips.
 
 type Props = {
   urls: readonly string[];
@@ -26,16 +26,17 @@ type Props = {
 const SEG = "flex items-center h-[22px] px-2.5 font-sans font-bold text-[12px] leading-none whitespace-nowrap";
 const GROUP = "inline-flex shrink-0 gap-[2px] rounded overflow-hidden";
 
-function statusColor(s: RelayStatus): string {
+// The relay chip's own background carries the connection state: green once the
+// relay has answered, yellow while connecting, red when it can't be reached.
+function statusChip(s: RelayStatus): string {
   switch (s) {
     case "live":
-      return "bg-emerald-400";
     case "eose":
-      return "bg-emerald-400/50";
+      return "bg-emerald-500/40";
     case "connecting":
-      return "bg-yellow-400 animate-pulse";
+      return "bg-yellow-500/40 animate-pulse";
     case "error":
-      return "bg-red-400";
+      return "bg-red-500/50";
     default:
       return "bg-muted-foreground/20";
   }
@@ -84,26 +85,20 @@ export default function RelayStats({
             title={`${url} — ${statusLabel(status)}${inline && readable ? ` · ${count} events` : ""}${software ? ` · ${software}` : ""}`}
             className="flex items-center gap-2 min-w-0"
           >
-            <span
-              className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${statusColor(status)}`}
-              aria-label={statusLabel(status)}
-            />
-            <span className={GROUP}>
-              <span className={`${SEG} bg-primary/20 text-foreground uppercase tracking-wide`}>{domain}</span>
-              {software && (
-                <span className={`${SEG} hidden md:flex bg-primary/10 text-foreground/75 font-semibold`}>{software}</span>
-              )}
+            <span className={`${SEG} shrink-0 rounded text-foreground uppercase tracking-wide transition-colors ${statusChip(status)}`}>
+              {domain}
+              <span className="sr-only"> {statusLabel(status)}</span>
             </span>
             {(readable || writable || grasp) && (
               <span className={GROUP}>
-                {readable && <span className={`${SEG} bg-primary/20 text-primary`}>READ</span>}
-                {writable && <span className={`${SEG} bg-accent/20 text-accent`}>WRITE</span>}
+                {readable && <span title="Read — this site reads from the relay" className={`${SEG} bg-primary/20 text-primary`}>R</span>}
+                {writable && <span title="Write — this site can publish to the relay" className={`${SEG} bg-accent/20 text-accent`}>W</span>}
                 {grasp && (
                   <span
                     title="GRASP — relay accepts NIP-34 git events"
-                    className={`${SEG} bg-accent/30 text-accent tracking-wider`}
+                    className={`${SEG} bg-accent/30 text-accent`}
                   >
-                    GRASP
+                    G
                   </span>
                 )}
                 {readable && !inline && (
