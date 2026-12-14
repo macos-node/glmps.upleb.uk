@@ -47,4 +47,4 @@ Server addresses and the nginx / SSL / DNS notes for the wider deployment live i
 
 ---
 
-_Sister repo: <https://github.com/macos-node/glmps.nfunc.xyz> · archived: <https://github.com/adjmx/glmps.fizx.uk>_
+_Sister repo: <https://github.com/macos-node/glmps.nfunc.xyz>_

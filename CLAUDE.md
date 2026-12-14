@@ -47,10 +47,11 @@ Committing to one and stopping is the recurring bug this section exists to
 prevent. `diff -rq` the `src/` trees against each other before finishing.
 
 **The fizx fork is no longer a mirror (2026-12-14).** `glmps.fizx.uk` is
-offline and its GitHub repo is archived, so changes are not copied to it any
-more. This replaces the 2026-12-05 rule that kept it in step. Do not push to it
-or unarchive it. If the site ever returns, start from a live fork and take its
-branding from the archive. The fizx *theme* is separate and stays; see below.
+offline and its GitHub repo has been deleted, so changes are not copied to it
+any more. This replaces the 2026-12-05 rule that kept it in step. Its history
+survives only as a local checkout. If the site ever returns, start from a live
+fork and take its branding from there. The fizx *theme* is separate and stays;
+see below.
 
 ### What is allowed to differ, verified
 
