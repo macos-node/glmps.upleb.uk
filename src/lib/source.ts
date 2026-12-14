@@ -4,9 +4,9 @@ import type { Release } from "./nostr";
 // http(s) URL). The reader half of the desktop ndisc app's lib/source.ts: the
 // SOURCE_PLATFORMS roster below is copied from there, entries, domains and
 // colours alike, so the same link gives the same dot across the suite. Change
-// it in ndisc first, then here, in nview and in all three glmps forks (the
-// fizx one is a local-only mirror). Colours are platform BRAND colours, a
-// shared constant, NOT the site palette. The medium glyph's SHAPE already
+// it in ndisc first, then here, in nview and in both glmps forks. Colours are
+// platform BRAND colours, a shared constant, NOT the site palette. The medium
+// glyph's SHAPE already
 // encodes digital vs physical, so colour answers one question: *which store*.
 //
 // This roster is now the FALLBACK. Since release.v2's `acquired` tags

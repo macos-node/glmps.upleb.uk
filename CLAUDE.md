@@ -11,10 +11,10 @@ the palette and top-bar grammar, and the `CLAUDE.md` tiering. Read it **before
 making a platform-sensitive or contract-sensitive choice**; it records
 constraints that are invisible from inside this repo.
 
-## This file is deliberately identical in all three forks
+## This file is deliberately identical in both forks
 
-glmps exists three times — `glmps.upleb.uk`, `glmps.fizx.uk` and
-`glmps.nfunc.xyz` — and this file is byte-identical in all of them. It
+glmps exists twice — `glmps.upleb.uk` and `glmps.nfunc.xyz` — and this file is
+byte-identical in both. It
 therefore never says "this fork is the upleb one". It cannot: a file that
 differed per fork would be one more thing to drift, and drift between the
 forks is the failure this repo keeps having.
@@ -42,15 +42,15 @@ means a vendored schema was edited in place instead of re-vendored from ndisc.
 ## The lockstep contract
 
 Any change to a shared pattern — nav, hero, components, hooks, deploy script,
-vendored schema — **must land in all three forks in the same session.**
+vendored schema — **must land in both forks in the same session.**
 Committing to one and stopping is the recurring bug this section exists to
 prevent. `diff -rq` the `src/` trees against each other before finishing.
 
-**The fizx fork stays a mirror even though its site is offline.** It is the
-fork most often left behind, because nothing deploys it. A change is not done
-until all three trees carry it. Fizx fell two commits behind in 2026-11/12
-(sublabel parents, the Discogs source link) and was brought back in line on
-2026-12-05.
+**The fizx fork is no longer a mirror (2026-12-14).** `glmps.fizx.uk` is
+offline and its GitHub repo is archived, so changes are not copied to it any
+more. This replaces the 2026-12-05 rule that kept it in step. Do not push to it
+or unarchive it. If the site ever returns, start from a live fork and take its
+branding from the archive. The fizx *theme* is separate and stays; see below.
 
 ### What is allowed to differ, verified
 
@@ -62,31 +62,24 @@ Five source files, and no others:
 | `package.json` | `name` |
 | `src/components/Nav.tsx` | the `SUBS` list, sibling hostnames, brand href, source link |
 | `src/pages/Index.tsx` | footer chips: hex literals, hostnames and the first chip's glyph |
-| `src/components/NostrHandshake.tsx` | shaka fill — **see the asymmetry below** |
+| `src/components/NostrHandshake.tsx` | shaka fill, a flat colour |
 
 Outside `src/`, each fork also has its own `public/` icons and manifest,
 `deploy.sh`, `README.md` and nginx vhost file.
 
 `src/index.css` is **fully byte-identical**: all three themes
-(`.theme-fizx` / `.theme-upleb` / `.theme-mono`) ship in every fork. The
+(`.theme-fizx` / `.theme-upleb` / `.theme-mono`) ship in both forks. The
 default is set by the class in `index.html`, not by which rules exist. Do not
 "reconcile" that class away — it *is* the divergence. `src/hooks/useTheme.tsx`,
 `App.tsx` and the title wiring are shared verbatim. **Monochrome is the
 default going forward**, for apps and sites alike: the nfunc fork defaults to
-`mono`, and so does anything new. The two coloured forks keep their own colour
-as the default they were built with; a colour theme that ships alongside mono
+`mono`, and so does anything new. The upleb fork keeps its own colour as the
+default it was built with; a colour theme that ships alongside mono
 is fine, it is just not the default.
 
 **The nfunc fork's nav has one subdomain, so its strip is empty.** `SUBS` there
 lists only what exists under that domain; more are expected, and each is added
-to the list when it is built. Do not copy the coloured forks' five names in.
-
-**One of the five is a real asymmetry, not a palette literal.** In `NostrHandshake.tsx` two
-forks fill the shaka with a flat colour and the third with an SVG
-`linearGradient` plus its `<defs>`. That is a structural difference wearing a
-palette difference's clothes. Decide it deliberately — either both get the
-gradient with per-fork stops, or all go flat — rather than carrying it
-forward as though it were sanctioned.
+to the list when it is built. Do not copy the upleb fork's five names in.
 
 ## Traps specific to this repo
 
