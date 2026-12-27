@@ -112,7 +112,7 @@ export default function Index() {
       <main className="container max-w-5xl py-4 sm:py-6">
         <div className="mb-4">
           {/* Header — three compact rows:
-                1. title · 31237 · relay pills · release/artist/label counts
+                1. title · relay chip (details in its popup) · counts
                 2. search
                 3. facet filters · view toggle
               Genre key + bar live on /stats. */}
@@ -136,14 +136,11 @@ export default function Index() {
                       fontSize="clamp(22px, 3.5vw, 28px)"
                     />
                   </button>
-                  <span className="shrink-0 font-sans font-bold tracking-tight leading-none whitespace-nowrap text-white" style={{ fontSize: "clamp(22px, 3.5vw, 28px)" }}>
-                    31237
-                  </span>
                   {hex && (
                     <RelayStats
                       urls={DEFAULT_RELAYS}
-                      filter={{ kinds: [RELEASE_KIND], authors: [hex] }}
-                      inline
+                      kind={RELEASE_KIND}
+                      author={hex}
                     />
                   )}
                   {hex && (

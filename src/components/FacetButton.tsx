@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useKeepOnScreen } from "@/hooks/useKeepOnScreen";
 import { usePopover } from "@/hooks/usePopover";
 
 type Props = {
@@ -51,6 +52,8 @@ export default function FacetButton({
     if (!q) return options;
     return searchableOptions.filter((o) => o.toLowerCase().includes(q));
   }, [options, searchableOptions, query]);
+
+  const panelRef = useKeepOnScreen<HTMLDivElement>(open, visibleOptions);
 
   const toggleValue = (v: string) => {
     const next = new Set(selected);
@@ -111,6 +114,7 @@ export default function FacetButton({
 
       {open && (
         <div
+          ref={panelRef}
           role="listbox"
           aria-multiselectable
           className="absolute z-30 mt-1 left-0 min-w-[12rem] max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-auto rounded-md border border-border bg-card shadow-lg p-2"

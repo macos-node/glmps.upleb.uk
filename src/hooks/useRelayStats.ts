@@ -12,6 +12,7 @@ export type RelayInfo = {
   software?: string;
   version?: string;
   supported_nips?: number[];
+  limitation?: { restricted_writes?: boolean };
 };
 
 export type RelayStat = {
@@ -25,6 +26,8 @@ type Filter = Record<string, unknown>;
 export function useRelayStats(
   urls: readonly string[],
   filter: Filter,
+  // Change this to drop the sockets and test the connection again.
+  attempt = 0,
 ): Map<string, RelayStat> {
   const [stats, setStats] = useState<Map<string, RelayStat>>(() => new Map());
   const filterKey = useMemo(() => JSON.stringify(filter), [filter]);
@@ -33,15 +36,25 @@ export function useRelayStats(
 
   useEffect(() => {
     const next = new Map<string, RelayStat>();
-    for (const u of urls) next.set(u, { status: "idle", eventCount: 0 });
+    // Keep a known info doc, so a repeat test doesn't blank the details.
+    for (const u of urls)
+      next.set(u, {
+        status: "idle",
+        eventCount: 0,
+        info: statsRef.current.get(u)?.info,
+      });
     statsRef.current = next;
     setStats(new Map(next));
 
     const sockets: WebSocket[] = [];
     const abort = new AbortController();
+    // Closing a socket fires its onclose later, after the next run has started;
+    // a replaced run must not write over the new one's state.
+    let disposed = false;
     const parsedFilter = JSON.parse(filterKey) as Filter;
 
     const patch = (url: string, p: Partial<RelayStat>) => {
+      if (disposed) return;
       const cur = statsRef.current.get(url) ?? {
         status: "idle" as RelayStatus,
         eventCount: 0,
@@ -116,6 +129,7 @@ export function useRelayStats(
     }
 
     return () => {
+      disposed = true;
       abort.abort();
       for (const ws of sockets) {
         try {
@@ -125,7 +139,7 @@ export function useRelayStats(
         }
       }
     };
-  }, [urlsKey, filterKey]);
+  }, [urlsKey, filterKey, attempt]);
 
   return stats;
 }

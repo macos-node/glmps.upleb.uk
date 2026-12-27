@@ -258,8 +258,10 @@ export default function FilterBar({
 
   return (
     <div className={className}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+      {/* Phones: the view toggle takes its own row, so the facets wrap across
+          the full width instead of stacking beside it. */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-1 min-w-0">
         {options.type.length > 0 && (
           <FacetButton
             label="type"
@@ -339,7 +341,7 @@ export default function FilterBar({
           />
         )}
         </div>
-        {rightSlot && <div className="shrink-0">{rightSlot}</div>}
+        {rightSlot && <div className="shrink-0 self-end sm:self-auto">{rightSlot}</div>}
       </div>
 
       {chips.length > 0 && (
