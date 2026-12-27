@@ -187,7 +187,8 @@ export default function FilterBar({
   // gets a colour along a primary→accent gradient that mirrors the hero
   // title. Hover + selected take over from this.
   const visibleFacets = [
-    options.type.length > 0 && "type",
+    // One type is no choice: the button appears once a second is published.
+    options.type.length > 1 && "type",
     options.category.length > 0 && "category",
     "medium",
     "format",
@@ -262,7 +263,7 @@ export default function FilterBar({
           the full width instead of stacking beside it. */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
         <div className="flex flex-wrap items-center gap-2 sm:flex-1 min-w-0">
-        {options.type.length > 0 && (
+        {options.type.length > 1 && (
           <FacetButton
             label="type"
             options={options.type}

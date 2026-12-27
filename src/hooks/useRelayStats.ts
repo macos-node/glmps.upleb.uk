@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-// Minimal per-relay live stats: connection state, event count for a given
-// filter, and a one-shot NIP-11 info doc. Opens its own passive WebSocket per
+// Minimal per-relay check: connection state and a one-shot NIP-11 info doc.
+// Pass a filter with a small limit: it only proves that the relay answers. Opens its own passive WebSocket per
 // URL so the badge doesn't depend on (or interfere with) the data-fetch pool
 // — same pattern as blst.upleb.uk's GraspBadge probe.
 
@@ -17,7 +17,6 @@ export type RelayInfo = {
 
 export type RelayStat = {
   status: RelayStatus;
-  eventCount: number;
   info?: RelayInfo;
 };
 
@@ -40,7 +39,6 @@ export function useRelayStats(
     for (const u of urls)
       next.set(u, {
         status: "idle",
-        eventCount: 0,
         info: statsRef.current.get(u)?.info,
       });
     statsRef.current = next;
@@ -57,7 +55,6 @@ export function useRelayStats(
       if (disposed) return;
       const cur = statsRef.current.get(url) ?? {
         status: "idle" as RelayStatus,
-        eventCount: 0,
       };
       const merged = { ...cur, ...p };
       statsRef.current.set(url, merged);
@@ -78,7 +75,7 @@ export function useRelayStats(
         })
         .catch(() => {});
 
-      // Passive subscription. Counts events but doesn't process them.
+      // One small request; its EOSE is the proof that the relay answers.
       let ws: WebSocket;
       try {
         ws = new WebSocket(url);
@@ -103,10 +100,7 @@ export function useRelayStats(
         try {
           const msg = JSON.parse(e.data);
           if (!Array.isArray(msg)) return;
-          if (msg[0] === "EVENT" && msg[1] === subId) {
-            const cur = statsRef.current.get(url);
-            if (cur) patch(url, { eventCount: cur.eventCount + 1 });
-          } else if (msg[0] === "EOSE" && msg[1] === subId) {
+          if (msg[0] === "EOSE" && msg[1] === subId) {
             patch(url, { status: "eose" });
           }
         } catch {

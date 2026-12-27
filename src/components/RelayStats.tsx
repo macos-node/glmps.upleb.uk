@@ -8,30 +8,31 @@ import {
   type RelayStatus,
 } from "@/hooks/useRelayStats";
 
-// One chip per relay: the host, on a background that shows whether the relay
-// answers. Tapping it opens the rest — status, event kind, read, write — in
+// One quiet chip per relay, for the top nav: a status dot and the host, in the
+// nav's own type. It only gets loud (red text and border) when the relay can't
+// be reached. Tapping it opens the rest — status, event kind, read, write — in
 // plain text, with a button that runs the connection test again.
 
 type Props = {
   urls: readonly string[];
-  // The event kind this site reads, and whose events they are.
+  // The event kind this site reads.
   kind: number;
-  author: string;
+  className?: string;
 };
 
 // Green once the relay has answered, yellow while connecting, red when it
 // can't be reached.
-function statusChip(s: RelayStatus): string {
+function statusDot(s: RelayStatus): string {
   switch (s) {
     case "live":
     case "eose":
-      return "bg-emerald-500/40";
+      return "bg-emerald-500";
     case "connecting":
-      return "bg-yellow-500/40 animate-pulse";
+      return "bg-yellow-500 animate-pulse";
     case "error":
-      return "bg-red-500/50";
+      return "bg-red-500";
     default:
-      return "bg-muted-foreground/20";
+      return "bg-muted-foreground/50";
   }
 }
 
@@ -49,12 +50,12 @@ function statusLabel(s: RelayStatus): string {
   }
 }
 
-export default function RelayStats({ urls, kind, author }: Props) {
+export default function RelayStats({ urls, kind, className = "" }: Props) {
   const [attempt, setAttempt] = useState(0);
-  const stats = useRelayStats(urls, { kinds: [kind], authors: [author] }, attempt);
+  const stats = useRelayStats(urls, { kinds: [kind], limit: 1 }, attempt);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <div className={cn("flex items-center gap-x-3", className)}>
       {urls.map((url) => (
         <RelayChip
           key={url}
@@ -97,10 +98,16 @@ function RelayChip({
         aria-haspopup="dialog"
         title={`${domain}: ${statusLabel(status)}. Tap for details`}
         className={cn(
-          "flex items-center gap-1.5 h-[22px] px-2.5 rounded font-sans font-bold text-[12px] leading-none uppercase tracking-wide whitespace-nowrap text-foreground transition-colors",
-          statusChip(status),
+          "flex items-center gap-1.5 py-1 rounded font-mono text-[11px] sm:text-[12px] leading-none whitespace-nowrap transition-colors",
+          status === "error"
+            ? "px-2 border border-red-500/60 text-red-400 hover:text-red-300"
+            : "text-muted-foreground hover:text-primary",
         )}
       >
+        <span
+          aria-hidden="true"
+          className={cn("w-1.5 h-1.5 rounded-full shrink-0", statusDot(status))}
+        />
         {domain}
         <span className="sr-only">{statusLabel(status)}</span>
         <svg
@@ -128,9 +135,7 @@ function RelayChip({
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
             <Detail label="status">{statusLabel(status)}</Detail>
             <Detail label="kind">{kind}</Detail>
-            <Detail label="read">
-              yes · {(stat?.eventCount ?? 0).toLocaleString()} events
-            </Detail>
+            <Detail label="read">yes</Detail>
             <Detail label="write">
               {info?.limitation?.restricted_writes
                 ? "approved keys only"

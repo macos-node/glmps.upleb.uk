@@ -6,12 +6,11 @@ import ReleaseCard from "@/components/ReleaseCard";
 import ReleaseRow from "@/components/ReleaseRow";
 import FilterBar from "@/components/FilterBar";
 import ViewToggle, { type ViewMode } from "@/components/ViewToggle";
-import RelayStats from "@/components/RelayStats";
 import SearchInput from "@/components/SearchInput";
 import DotMatrixLoader from "@/components/DotMatrixLoader";
 import { useReleases } from "@/hooks/useReleases";
 import { useTheme, THEME_TITLE } from "@/hooks/useTheme";
-import { DEFAULT_RELAYS, OWNER_NPUB, RELEASE_KIND } from "@/config";
+import { OWNER_NPUB } from "@/config";
 import {
   applyFilters,
   emptyFilters,
@@ -112,7 +111,7 @@ export default function Index() {
       <main className="container max-w-5xl py-4 sm:py-6">
         <div className="mb-4">
           {/* Header — three compact rows:
-                1. title · relay chip (details in its popup) · counts
+                1. title · counts, which follow the search and filters
                 2. search
                 3. facet filters · view toggle
               Genre key + bar live on /stats. */}
@@ -137,14 +136,7 @@ export default function Index() {
                     />
                   </button>
                   {hex && (
-                    <RelayStats
-                      urls={DEFAULT_RELAYS}
-                      kind={RELEASE_KIND}
-                      author={hex}
-                    />
-                  )}
-                  {hex && (
-                    <StatsSummary releases={releases} inline className="sm:ml-auto" />
+                    <StatsSummary releases={visible} inline className="ml-auto" />
                   )}
                 </div>
                 <div className="px-3 py-1.5">
