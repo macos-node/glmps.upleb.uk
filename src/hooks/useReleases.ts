@@ -6,7 +6,7 @@ import {
   parseRelease,
   type Release,
 } from "@/lib/nostr";
-import { trackLoad } from "@/lib/trackLoad";
+import { POOL_MAX_WAIT, trackLoad } from "@/lib/trackLoad";
 import { DEFAULT_RELAYS, RELEASE_KIND } from "@/config";
 
 type State = {
@@ -129,6 +129,7 @@ export function useReleases(hexPubkey: string | undefined) {
       { kinds: [RELEASE_KIND], authors: [hexPubkey] },
       {
         onevent(ev) {
+          load.heard();
           const dTag = ev.tags.find((t) => t[0] === "d")?.[1];
           if (!dTag) return;
           const current = latestRef.current.get(dTag);
@@ -141,6 +142,7 @@ export function useReleases(hexPubkey: string | undefined) {
         },
         oneose: load.oneose,
         onclose: load.onclose,
+        maxWait: POOL_MAX_WAIT,
       },
     );
 

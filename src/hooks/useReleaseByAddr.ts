@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SimplePool, type Event as NostrEvent } from "nostr-tools";
 import { isNewerReplaceable, parseRelease, type Release } from "@/lib/nostr";
-import { trackLoad } from "@/lib/trackLoad";
+import { POOL_MAX_WAIT, trackLoad } from "@/lib/trackLoad";
 import { DEFAULT_RELAYS } from "@/config";
 
 export type AddrQuery = {
@@ -28,9 +28,11 @@ export function useReleaseByAddr(query: AddrQuery | null) {
     }
 
     const pool = new SimplePool();
-    const relays = Array.from(
-      new Set([...(query.relays ?? []), ...DEFAULT_RELAYS]),
-    );
+    // Relays named in the link are asked too, but only ours decide whether the
+    // release was found: a link can name a relay that no longer exists.
+    const own: string[] = [...DEFAULT_RELAYS];
+    const hinted = (query.relays ?? []).filter((r) => !own.includes(r));
+    const relays = [...own, ...hinted];
     const targetCoord = `${query.kind}:${query.pubkey}:${query.identifier}`;
     // A retry keeps whatever already arrived.
     if (loadedFor.current !== targetCoord) {
@@ -59,21 +61,28 @@ export function useReleaseByAddr(query: AddrQuery | null) {
       onRetry: () => setAttempt((n) => n + 1),
     });
 
+    const filter = {
+      kinds: [query.kind],
+      authors: [query.pubkey],
+      "#d": [query.identifier],
+    };
+    const onevent = (ev: NostrEvent) => {
+      if (!isNewerReplaceable(latest, ev)) return;
+      latest = ev;
+      apply();
+    };
+
+    const hints = hinted.length
+      ? pool.subscribeMany(hinted, filter, { onevent })
+      : null;
     const main = pool.subscribeMany(
-      relays,
+      own,
+      filter,
       {
-        kinds: [query.kind],
-        authors: [query.pubkey],
-        "#d": [query.identifier],
-      },
-      {
-        onevent(ev) {
-          if (!isNewerReplaceable(latest, ev)) return;
-          latest = ev;
-          apply();
-        },
+        onevent,
         oneose: load.oneose,
         onclose: load.onclose,
+        maxWait: POOL_MAX_WAIT,
       },
     );
 
@@ -103,6 +112,7 @@ export function useReleaseByAddr(query: AddrQuery | null) {
 
     return () => {
       load.dispose();
+      hints?.close();
       main.close();
       deletes.close();
       pool.close(relays);

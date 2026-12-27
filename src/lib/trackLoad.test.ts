@@ -3,7 +3,7 @@ import { trackLoad } from "./trackLoad";
 
 const setup = () => {
   const cb = { onDone: vi.fn(), onFail: vi.fn(), onRetry: vi.fn() };
-  return { ...cb, load: trackLoad({ ...cb, retryMs: 1000 }) };
+  return { ...cb, load: trackLoad({ ...cb, silenceMs: 3000, retryMs: 1000 }) };
 };
 const tick = () => Promise.resolve();
 
@@ -38,6 +38,18 @@ describe("trackLoad", () => {
     vi.advanceTimersByTime(5000);
     expect(t.onFail).not.toHaveBeenCalled();
     expect(t.onRetry).not.toHaveBeenCalled();
+  });
+
+  it("silence is a failure, but events keep a slow load going", () => {
+    const t = setup();
+    vi.advanceTimersByTime(2000);
+    t.load.heard();
+    vi.advanceTimersByTime(2000);
+    expect(t.onFail).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(t.onFail).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1000);
+    expect(t.onRetry).toHaveBeenCalledOnce();
   });
 
   it("does nothing once disposed", async () => {
