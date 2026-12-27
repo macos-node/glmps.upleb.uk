@@ -30,7 +30,7 @@ export default function Index() {
     }
   }, []);
 
-  const { releases, loading, eose } = useReleases(hex);
+  const { releases, loading, eose, failed } = useReleases(hex);
   const { theme, cycleTheme } = useTheme();
 
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
@@ -213,6 +213,14 @@ export default function Index() {
               <div className="flex items-center gap-2 text-xs text-muted-foreground/60 font-mono">
                 <DotMatrixLoader />
                 loading from relays…
+              </div>
+            )}
+
+            {failed && (
+              <div className="text-sm text-red-400 font-mono py-4">
+                {releases.length === 0
+                  ? "can't reach the relay · trying again…"
+                  : "lost the relay before everything loaded · trying again…"}
               </div>
             )}
 

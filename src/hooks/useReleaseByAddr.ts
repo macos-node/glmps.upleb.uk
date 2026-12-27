@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SimplePool, type Event as NostrEvent } from "nostr-tools";
 import { isNewerReplaceable, parseRelease, type Release } from "@/lib/nostr";
+import { trackLoad } from "@/lib/trackLoad";
 import { DEFAULT_RELAYS } from "@/config";
 
 export type AddrQuery = {
@@ -15,20 +16,27 @@ export function useReleaseByAddr(query: AddrQuery | null) {
     release: Release | null;
     loading: boolean;
     eose: boolean;
-  }>({ release: null, loading: true, eose: false });
+    failed: boolean; // see useReleases.ts
+  }>({ release: null, loading: true, eose: false, failed: false });
+  const [attempt, setAttempt] = useState(0);
+  const loadedFor = useRef<string>();
 
   useEffect(() => {
     if (!query) {
-      setState({ release: null, loading: false, eose: true });
+      setState({ release: null, loading: false, eose: true, failed: false });
       return;
     }
-    setState({ release: null, loading: true, eose: false });
 
     const pool = new SimplePool();
     const relays = Array.from(
       new Set([...(query.relays ?? []), ...DEFAULT_RELAYS]),
     );
     const targetCoord = `${query.kind}:${query.pubkey}:${query.identifier}`;
+    // A retry keeps whatever already arrived.
+    if (loadedFor.current !== targetCoord) {
+      loadedFor.current = targetCoord;
+      setState({ release: null, loading: true, eose: false, failed: false });
+    }
     let latest: NostrEvent | undefined;
     const deletedIds = new Set<string>();
     // Newest `a`-tag deletion on targetCoord. NOT a permanent tombstone: the
@@ -44,6 +52,13 @@ export function useReleaseByAddr(query: AddrQuery | null) {
       setState((s) => ({ ...s, release: killed ? null : parseRelease(latest!) }));
     };
 
+    const load = trackLoad({
+      onDone: () =>
+        setState((s) => ({ ...s, loading: false, eose: true, failed: false })),
+      onFail: () => setState((s) => ({ ...s, loading: false, failed: true })),
+      onRetry: () => setAttempt((n) => n + 1),
+    });
+
     const main = pool.subscribeMany(
       relays,
       {
@@ -57,9 +72,8 @@ export function useReleaseByAddr(query: AddrQuery | null) {
           latest = ev;
           apply();
         },
-        oneose() {
-          setState((s) => ({ ...s, loading: false, eose: true }));
-        },
+        oneose: load.oneose,
+        onclose: load.onclose,
       },
     );
 
@@ -88,11 +102,12 @@ export function useReleaseByAddr(query: AddrQuery | null) {
     );
 
     return () => {
+      load.dispose();
       main.close();
       deletes.close();
       pool.close(relays);
     };
-  }, [query?.pubkey, query?.kind, query?.identifier, query?.relays?.join(",")]);
+  }, [query?.pubkey, query?.kind, query?.identifier, query?.relays?.join(","), attempt]);
 
   return state;
 }

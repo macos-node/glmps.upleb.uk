@@ -16,7 +16,7 @@ export default function Stats() {
     }
   }, []);
 
-  const { releases, loading, eose } = useReleases(hex);
+  const { releases, loading, eose, failed } = useReleases(hex);
 
   return (
     <div className="min-h-screen bg-background">
@@ -39,7 +39,14 @@ export default function Stats() {
         ) : (
           <div className="bg-card border border-border p-4 sm:p-6 space-y-6">
             <StatsSummary releases={releases} />
-            {loading && releases.length === 0 ? (
+            {failed && (
+              <p className="font-mono text-[12px] text-red-400">
+                {releases.length === 0
+                  ? "can't reach the relay · trying again…"
+                  : "lost the relay before everything loaded · trying again…"}
+              </p>
+            )}
+            {failed && releases.length === 0 ? null : loading && releases.length === 0 ? (
               <p className="font-mono text-[11px] text-muted-foreground">
                 loading breakdown…
               </p>

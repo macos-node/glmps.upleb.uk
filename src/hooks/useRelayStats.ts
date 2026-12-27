@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 // URL so the badge doesn't depend on (or interfere with) the data-fetch pool
 // — same pattern as blst.upleb.uk's GraspBadge probe.
 
-export type RelayStatus = "idle" | "connecting" | "live" | "eose" | "error";
+export type RelayStatus = "idle" | "connecting" | "eose" | "error";
 
 export type RelayInfo = {
   name?: string;
@@ -21,6 +21,9 @@ export type RelayStat = {
 };
 
 type Filter = Record<string, unknown>;
+
+const ANSWER_MS = 10_000; // no answer by then counts as down
+const RETRY_MS = 15_000; // between checks while down
 
 export function useRelayStats(
   urls: readonly string[],
@@ -44,7 +47,6 @@ export function useRelayStats(
     statsRef.current = next;
     setStats(new Map(next));
 
-    const sockets: WebSocket[] = [];
     const abort = new AbortController();
     // Closing a socket fires its onclose later, after the next run has started;
     // a replaced run must not write over the new one's state.
@@ -61,6 +63,71 @@ export function useRelayStats(
       setStats(new Map(statsRef.current));
     };
 
+    // One open check per relay, and the timer for its next step.
+    const sockets = new Map<string, WebSocket>();
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+    const drop = (url: string) => {
+      clearTimeout(timers.get(url));
+      const ws = sockets.get(url);
+      sockets.delete(url); // first, so its onclose is ignored
+      ws?.close();
+    };
+    const fail = (url: string) => {
+      if (disposed) return;
+      drop(url);
+      patch(url, { status: "error" });
+      timers.set(url, setTimeout(() => connect(url), RETRY_MS));
+    };
+
+    // One small request; its EOSE is the proof that the relay answers. The
+    // socket then stays open, so a relay that goes away is noticed.
+    const connect = (url: string) => {
+      if (disposed) return;
+      drop(url);
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket(url);
+      } catch {
+        fail(url);
+        return;
+      }
+      sockets.set(url, ws);
+      // A silent re-check keeps the last known state until it has a result.
+      if (statsRef.current.get(url)?.status === "idle")
+        patch(url, { status: "connecting" });
+      timers.set(url, setTimeout(() => fail(url), ANSWER_MS));
+
+      const subId = `stats-${Math.random().toString(36).slice(2, 10)}`;
+      const openedAt = Date.now();
+      let answered = false;
+
+      ws.onopen = () => ws.send(JSON.stringify(["REQ", subId, parsedFilter]));
+      ws.onmessage = (e) => {
+        if (sockets.get(url) !== ws) return;
+        try {
+          const msg = JSON.parse(e.data);
+          if (!Array.isArray(msg)) return;
+          if (msg[0] === "EOSE" && msg[1] === subId) {
+            answered = true;
+            clearTimeout(timers.get(url));
+            patch(url, { status: "eose" });
+          }
+        } catch {
+          /* ignore */
+        }
+      };
+      // An error is always followed by a close, so onclose covers both.
+      ws.onclose = () => {
+        if (sockets.get(url) !== ws) return; // replaced or dropped
+        if (!answered) return fail(url);
+        // It answered, then hung up. Some relays do that by design, so check
+        // again before calling it down: soon if the connection had lasted.
+        const lasted = Date.now() - openedAt > RETRY_MS;
+        timers.set(url, setTimeout(() => connect(url), lasted ? 1000 : RETRY_MS));
+      };
+    };
+
     for (const url of urls) {
       // NIP-11 info doc (HTTP). Fire-and-forget; failures are non-fatal.
       const httpUrl = url.replace(/^wss:\/\//, "https://").replace(/^ws:\/\//, "http://");
@@ -75,63 +142,21 @@ export function useRelayStats(
         })
         .catch(() => {});
 
-      // One small request; its EOSE is the proof that the relay answers.
-      let ws: WebSocket;
-      try {
-        ws = new WebSocket(url);
-      } catch {
-        patch(url, { status: "error" });
-        continue;
-      }
-      sockets.push(ws);
-      patch(url, { status: "connecting" });
-
-      const subId = `stats-${Math.random().toString(36).slice(2, 10)}`;
-
-      ws.onopen = () => {
-        patch(url, { status: "live" });
-        try {
-          ws.send(JSON.stringify(["REQ", subId, parsedFilter]));
-        } catch {
-          patch(url, { status: "error" });
-        }
-      };
-      ws.onmessage = (e) => {
-        try {
-          const msg = JSON.parse(e.data);
-          if (!Array.isArray(msg)) return;
-          if (msg[0] === "EOSE" && msg[1] === subId) {
-            patch(url, { status: "eose" });
-          }
-        } catch {
-          /* ignore */
-        }
-      };
-      ws.onerror = () => patch(url, { status: "error" });
-      ws.onclose = () => {
-        // GRASP relays (and other short-lived setups) hang up after EOSE.
-        // The relay still responded successfully, so don't downgrade past
-        // "eose". Only revert to "idle" if we never even opened the socket.
-        const cur = statsRef.current.get(url);
-        if (!cur || cur.status === "error") return;
-        if (cur.status === "live" || cur.status === "eose") {
-          patch(url, { status: "eose" });
-        } else {
-          patch(url, { status: "idle" });
-        }
-      };
+      connect(url);
     }
+
+    // No network at all: say so now, and check again the moment it is back.
+    const onOffline = () => urls.forEach(fail);
+    const onOnline = () => urls.forEach(connect);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
 
     return () => {
       disposed = true;
       abort.abort();
-      for (const ws of sockets) {
-        try {
-          ws.close();
-        } catch {
-          /* ignore */
-        }
-      }
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+      urls.forEach(drop);
     };
   }, [urlsKey, filterKey, attempt]);
 

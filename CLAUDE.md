@@ -55,15 +55,14 @@ see below.
 
 ### What is allowed to differ, verified
 
-Five source files, and no others:
+Four files, and no others:
 
 | File | Legitimate difference |
 |---|---|
 | `index.html` | `theme-<x>` class on `<html>`, `<title>`, `og:title`, `theme-color` |
 | `package.json` | `name` |
-| `src/components/Nav.tsx` | the `SUBS` list, sibling hostnames, brand href, source link |
+| `src/components/Nav.tsx` | brand name and href, source link |
 | `src/pages/Index.tsx` | footer chips: hex literals, hostnames and the first chip's glyph |
-| `src/components/NostrHandshake.tsx` | shaka fill, a flat colour |
 
 Outside `src/`, each fork also has its own `public/` icons and manifest,
 `deploy.sh`, `README.md` and nginx vhost file.
@@ -78,9 +77,9 @@ default going forward**, for apps and sites alike: the nfunc fork defaults to
 default it was built with; a colour theme that ships alongside mono
 is fine, it is just not the default.
 
-**The nfunc fork's nav has one subdomain, so its strip is empty.** `SUBS` there
-lists only what exists under that domain; more are expected, and each is added
-to the list when it is built. Do not copy the upleb fork's five names in.
+**The nav links only to the main domain, not to sibling subdomains**, since
+2026-12-28. The siblings stay live, just unlinked. Do not bring the `SUBS` strip
+back.
 
 ## Traps specific to this repo
 

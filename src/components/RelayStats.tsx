@@ -24,7 +24,6 @@ type Props = {
 // can't be reached.
 function statusDot(s: RelayStatus): string {
   switch (s) {
-    case "live":
     case "eose":
       return "bg-emerald-500";
     case "connecting":
@@ -38,7 +37,6 @@ function statusDot(s: RelayStatus): string {
 
 function statusLabel(s: RelayStatus): string {
   switch (s) {
-    case "live":
     case "eose":
       return "online";
     case "connecting":

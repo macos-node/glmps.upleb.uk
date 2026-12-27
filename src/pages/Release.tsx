@@ -32,7 +32,7 @@ export default function ReleasePage() {
     }
   }, [naddr]);
 
-  const { release, loading, eose } = useReleaseByAddr(query);
+  const { release, loading, eose, failed } = useReleaseByAddr(query);
 
   return (
     <div className="min-h-screen bg-background">
@@ -56,6 +56,12 @@ export default function ReleasePage() {
       {query && loading && !eose && (
         <div className="text-xs text-muted-foreground/60 font-mono">
           loading from relays…
+        </div>
+      )}
+
+      {query && failed && !release && (
+        <div className="text-sm text-red-400 font-mono">
+          can't reach the relay · trying again…
         </div>
       )}
 

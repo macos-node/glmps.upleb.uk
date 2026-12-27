@@ -122,6 +122,14 @@ export default function NostrLogin() {
               Android signer app <span className="text-muted-foreground/50">· NIP-55, view only</span>
             </button>
           )}
+          <a
+            href="https://nstart.me"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start text-muted-foreground underline underline-offset-2 hover:text-primary transition-colors"
+          >
+            need a keypair?
+          </a>
         </div>
       )}
     </div>

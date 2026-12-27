@@ -6,12 +6,16 @@ import {
   parseRelease,
   type Release,
 } from "@/lib/nostr";
+import { trackLoad } from "@/lib/trackLoad";
 import { DEFAULT_RELAYS, RELEASE_KIND } from "@/config";
 
 type State = {
   releases: Release[];
   loading: boolean;
   eose: boolean;
+  // The relay couldn't be reached, or dropped before everything was sent.
+  // Another try is already scheduled.
+  failed: boolean;
 };
 
 export function useReleases(hexPubkey: string | undefined) {
@@ -19,7 +23,10 @@ export function useReleases(hexPubkey: string | undefined) {
     releases: [],
     loading: true,
     eose: false,
+    failed: false,
   });
+  const [attempt, setAttempt] = useState(0);
+  const loadedFor = useRef<string>();
 
   // Latest event per d-tag (NIP-01 replaceable dedupe)
   const latestRef = useRef<Map<string, NostrEvent>>(new Map());
@@ -46,11 +53,15 @@ export function useReleases(hexPubkey: string | undefined) {
 
   useEffect(() => {
     if (!hexPubkey) return;
-    latestRef.current = new Map();
-    parsedRef.current = new Map();
-    deletedIdsRef.current = new Set();
-    deletedAddrsRef.current = new Map();
-    setState({ releases: [], loading: true, eose: false });
+    // A retry keeps whatever already arrived.
+    if (loadedFor.current !== hexPubkey) {
+      loadedFor.current = hexPubkey;
+      latestRef.current = new Map();
+      parsedRef.current = new Map();
+      deletedIdsRef.current = new Set();
+      deletedAddrsRef.current = new Map();
+      setState({ releases: [], loading: true, eose: false, failed: false });
+    }
 
     const pool = new SimplePool();
     const relays = [...DEFAULT_RELAYS];
@@ -72,6 +83,7 @@ export function useReleases(hexPubkey: string | undefined) {
     // visible, which would leave the catalogue unrendered on a backgrounded
     // load until the user returns.
     const FLUSH_MS = 120;
+    let down = false;
     let flushScheduled = false;
     let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -85,7 +97,12 @@ export function useReleases(hexPubkey: string | undefined) {
         if (parsed) releases.push(parsed);
       }
       releases.sort(compareReleases);
-      setState((s) => ({ ...s, releases }));
+      // Events are arriving, so a try after a failure is loading again.
+      setState((s) =>
+        down
+          ? { ...s, releases }
+          : { ...s, releases, failed: false, loading: !s.eose },
+      );
     };
 
     // The old code re-parsed and re-sorted the whole catalogue on every single
@@ -96,6 +113,16 @@ export function useReleases(hexPubkey: string | undefined) {
       flushScheduled = true;
       flushTimer = setTimeout(flush, FLUSH_MS);
     };
+
+    const load = trackLoad({
+      onDone: () =>
+        setState((s) => ({ ...s, loading: false, eose: true, failed: false })),
+      onFail: () => {
+        down = true;
+        setState((s) => ({ ...s, loading: false, failed: true }));
+      },
+      onRetry: () => setAttempt((n) => n + 1),
+    });
 
     const releasesSub = pool.subscribeMany(
       relays,
@@ -112,9 +139,8 @@ export function useReleases(hexPubkey: string | undefined) {
           else parsedRef.current.delete(dTag);
           scheduleFlush();
         },
-        oneose() {
-          setState((s) => ({ ...s, loading: false, eose: true }));
-        },
+        oneose: load.oneose,
+        onclose: load.onclose,
       },
     );
 
@@ -142,18 +168,20 @@ export function useReleases(hexPubkey: string | undefined) {
     );
 
     return () => {
+      load.dispose();
       if (flushTimer !== null) clearTimeout(flushTimer);
       releasesSub.close();
       deletesSub.close();
       pool.close(relays);
     };
-  }, [hexPubkey]);
+  }, [hexPubkey, attempt]);
 
   return useMemo(
     () => ({
       releases: state.releases,
       loading: state.loading,
       eose: state.eose,
+      failed: state.failed,
     }),
     [state],
   );
